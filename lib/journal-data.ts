@@ -10,6 +10,7 @@ export interface JournalArticle {
   author?: string
   caption?: string
   published_at?: string | null
+  updated_at?: string
   sections: { heading: string; paragraphs: string[] }[]
 }
 

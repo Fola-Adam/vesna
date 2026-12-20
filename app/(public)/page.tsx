@@ -15,12 +15,6 @@ export const metadata: Metadata = {
   description:
     "A hand-picked collection of objects, tools and experiences with purpose — curated by Victory Ebenezer.",
   alternates: { canonical: "/" },
-  openGraph: {
-    title: "Vesna — Curated Living",
-    description: "Curated objects with purpose, selected by Victory Ebenezer.",
-    url: "/",
-    type: "website",
-  },
 };
 
 /**

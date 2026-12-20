@@ -2,11 +2,14 @@ import type { Metadata } from 'next'
 import ProductGallery from '@/components/ProductGallery'
 import ShortlistButton from '@/components/ShortlistButton'
 import VenusTriggerPill from '@/components/VenusTriggerPill'
+import JsonLd from '@/components/JsonLd'
 import { sellerDetails } from '@/lib/affiliate'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getProductBySlug, getProductSlugs } from '@/lib/data'
 import { formatPrice, effectivePricing } from '@/lib/pricing'
+import { getSiteUrl } from '@/lib/site'
+import { breadcrumbJsonLd, productJsonLd } from '@/lib/structured-data'
 import { SELECTION_BASES, specificationRows, type SelectionBasis } from '@/lib/product-editorial'
 
 /** ISR: catalog refreshes every 5 min; admin edits land within one revalidation cycle. */
@@ -28,6 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const product = await getProductBySlug(slug)
   if (!product) return { title: 'Product Not Found — Vesna' }
 
+  const image = product.image_urls?.[0]
   return {
     title: `${product.name} — Vesna Picks`,
     description: product.why_victory ?? product.description ?? `Victory's pick: ${product.name}`,
@@ -35,9 +39,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       title: product.name,
       description: product.why_victory ?? undefined,
-      images: product.image_urls?.[0] ? [{ url: product.image_urls[0] }] : undefined,
+      images: image ? [{ url: image }] : undefined,
       type: 'website',
     },
+    ...(image ? { twitter: { card: 'summary_large_image' as const, title: product.name, images: [image] } } : {}),
   }
 }
 
@@ -52,9 +57,18 @@ export default async function ProductDetailPage({ params }: PageProps) {
   const basis = product.selection_basis && product.selection_basis !== 'not_recorded'
     ? SELECTION_BASES[product.selection_basis as SelectionBasis] : null
   const seller = product.item_type !== 'archive' ? sellerDetails(product.affiliate_link) : null
+  const siteUrl = (getSiteUrl() ?? new URL('https://vesna-seven.vercel.app')).toString()
 
   return (
     <main className="min-h-screen bg-paper text-ink">
+      <JsonLd data={[
+        productJsonLd(product, siteUrl),
+        breadcrumbJsonLd([
+          { name: 'Home', path: '/' },
+          { name: 'Picks', path: '/picks' },
+          { name: product.name, path: `/shop/${product.slug}` },
+        ], siteUrl),
+      ]} />
       <div className="mx-auto max-w-screen-xl px-5 pb-16 pt-4 sm:px-8 sm:pb-20 sm:pt-6 lg:px-20">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 font-button-label text-xs uppercase tracking-wider text-ink-muted">

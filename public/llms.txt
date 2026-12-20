@@ -1,0 +1,25 @@
+# Vesna
+
+> Vesna is a curated product catalog and journal by Victory Ebenezer: considered objects across tech, audio, lifestyle, workspace and travel, each with a short note on why it was chosen. Some product links are affiliate links; the seller sets the price and handles the order.
+
+## Main pages
+
+- [Home](https://vesna-seven.vercel.app/): current spotlight picks and recent journal stories.
+- [All picks](https://vesna-seven.vercel.app/picks): the full catalog, searchable by keyword, category and maximum price.
+- [Journal](https://vesna-seven.vercel.app/journal): notes on useful objects, thoughtful spaces, and choosing with care.
+- [Archive](https://vesna-seven.vercel.app/archive): products retired from the active collection.
+- [About](https://vesna-seven.vercel.app/about): who curates Vesna and how the picks are made.
+- [Contact](https://vesna-seven.vercel.app/contact): how to reach the team.
+
+## Membership and policies
+
+- [Membership](https://vesna-seven.vercel.app/member): passwordless sign-in for a private shortlist of saved picks.
+- [Affiliate disclosure](https://vesna-seven.vercel.app/affiliate): how affiliate links work on this site.
+- [Privacy](https://vesna-seven.vercel.app/privacy)
+- [Terms of use](https://vesna-seven.vercel.app/terms)
+- [Shipping and returns](https://vesna-seven.vercel.app/shipping)
+
+## Optional
+
+- [RSS feed](https://vesna-seven.vercel.app/feed.xml): journal stories as RSS 2.0.
+- [Sitemap](https://vesna-seven.vercel.app/sitemap.xml)

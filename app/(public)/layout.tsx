@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: '%s | Vesna',
   },
   description:
-    'A curated selection of exceptional products by Ebenezer Victory. Each item tells a story.',
+    'A curated selection of exceptional products by Victory Ebenezer. Each item tells a story.',
   metadataBase: getSiteUrl(),
 }
 
