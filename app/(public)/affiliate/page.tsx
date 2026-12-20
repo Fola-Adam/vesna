@@ -1,7 +1,11 @@
 import type { Metadata } from 'next'
 import InformationPage from '@/components/InformationPage'
 
-export const metadata: Metadata = { title: 'Affiliate disclosure', alternates: { canonical: '/affiliate' } }
+export const metadata: Metadata = {
+  title: 'Affiliate disclosure',
+  description: 'How Vesna uses affiliate links: a commission on qualifying purchases, at no extra cost to you.',
+  alternates: { canonical: '/affiliate' },
+}
 export default function AffiliatePage() {
   return <InformationPage title="Affiliate disclosure">
     <p>Vesna may earn a commission when you make a qualifying purchase through an affiliate link. The seller determines the price and purchase terms.</p>
