@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { ArrowRight } from 'lucide-react'
 import ProductGallery from '@/components/ProductGallery'
 import ShortlistButton from '@/components/ShortlistButton'
 import VenusTriggerPill from '@/components/VenusTriggerPill'
@@ -216,12 +217,12 @@ export default async function ProductDetailPage({ params }: PageProps) {
           <ul className="flex flex-col gap-2">
             {picksHref && <li>
               <Link href={picksHref} className="inline-flex min-h-11 items-center gap-2 text-sm text-primary-ink underline underline-offset-4 focus-ring">
-                {`More ${category} picks`}<span aria-hidden="true">→</span>
+                {`More ${category} picks`}<ArrowRight aria-hidden="true" size={16} strokeWidth={1.5} />
               </Link>
             </li>}
             {latestStory && <li>
               <Link href={`/journal/${latestStory.slug}`} className="inline-flex min-h-11 items-center gap-2 text-sm text-primary-ink underline underline-offset-4 focus-ring">
-                {`From the Journal: ${latestStory.title}`}<span aria-hidden="true">→</span>
+                {`From the Journal: ${latestStory.title}`}<ArrowRight aria-hidden="true" size={16} strokeWidth={1.5} />
               </Link>
             </li>}
           </ul>

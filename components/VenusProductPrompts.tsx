@@ -1,5 +1,6 @@
 'use client'
 
+import { ArrowRight } from 'lucide-react'
 import { useVenus } from './VenusProvider'
 
 /**
@@ -32,7 +33,7 @@ export default function VenusProductPrompts({ productName, productSlug, category
               className="group flex min-h-11 w-full items-center justify-between gap-3 border border-ink/20 bg-paper-raised px-4 py-2.5 text-left text-sm leading-relaxed text-ink transition-colors hover:border-primary-ink focus-ring"
             >
               <span>{prompt}</span>
-              <span aria-hidden="true" className="text-primary-ink transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none">→</span>
+              <ArrowRight aria-hidden="true" size={16} strokeWidth={1.5} className="shrink-0 text-primary-ink transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none" />
             </button>
           </li>
         ))}
