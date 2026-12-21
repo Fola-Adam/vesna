@@ -1,3 +1,5 @@
+import { resolveDispatchOrigin } from './lib/dispatch-origin.mjs'
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     // Public deployment URLs are known at build time; Netlify's internal request
@@ -7,7 +9,9 @@ const nextConfig = {
         // A non-secret build-context flag lets server-side data code make
         // preview-only presentation adjustments without touching the catalog.
         VESNA_NETLIFY_CONTEXT: process.env.CONTEXT ?? '',
-        VESNA_DISPATCH_ORIGIN: process.env.DEPLOY_PRIME_URL || process.env.URL || '',
+        // Vercel has no Netlify URL vars; resolveDispatchOrigin falls back to
+        // VERCEL_PROJECT_PRODUCTION_URL (no scheme) and NEXT_PUBLIC_SITE_URL.
+        VESNA_DISPATCH_ORIGIN: resolveDispatchOrigin(process.env) ?? '',
     },
     // Turbopack is the default bundler in Next.js 16 (dev + build).
 
