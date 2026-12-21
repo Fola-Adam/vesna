@@ -4,10 +4,36 @@ import { readFile } from 'node:fs/promises'
 import ts from 'typescript'
 
 // Next resolves this marker at build time; load the same server module in Node
-// with only that environment-specific import removed. Network calls are mocked.
-const source = (await readFile(new URL('../../lib/dispatch-email.ts', import.meta.url), 'utf8')).replace(/^import 'server-only'\r?\n/m, '')
+// with only that environment-specific import removed. The shared origin helper
+// is rewritten to an absolute URL because relative imports do not resolve from
+// a data: module. Network calls are mocked.
+const originHelper = new URL('../../lib/dispatch-origin.mjs', import.meta.url).href
+const source = (await readFile(new URL('../../lib/dispatch-email.ts', import.meta.url), 'utf8'))
+  .replace(/^import 'server-only'\r?\n/m, '')
+  .replaceAll("'./dispatch-origin.mjs'", `'${originHelper}'`)
 const compiled = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText
-const { sendDispatchConfirmation } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`)
+const { dispatchConfiguration, sendDispatchConfirmation } = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`)
+
+function environment(t, values) {
+  const keys = ['DISPATCH_SITE_URL', 'DEPLOY_PRIME_URL', 'URL', 'VESNA_DISPATCH_ORIGIN', 'VERCEL_PROJECT_PRODUCTION_URL', 'NEXT_PUBLIC_SITE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'DISPATCH_SIGNING_KEY']
+  const previous = Object.fromEntries(keys.map(key => [key, process.env[key]]))
+  for (const key of keys) delete process.env[key]
+  Object.assign(process.env, values)
+  t.after(() => {
+    for (const key of keys) {
+      if (previous[key] === undefined) delete process.env[key]
+      else process.env[key] = previous[key]
+    }
+  })
+}
+test('dispatch configuration resolves on Vercel without Netlify deployment variables', t => {
+  environment(t, { VERCEL_PROJECT_PRODUCTION_URL: 'vesna-seven.vercel.app', SUPABASE_SERVICE_ROLE_KEY: 'test-key' })
+  assert.equal(dispatchConfiguration()?.origin, 'https://vesna-seven.vercel.app')
+})
+test('dispatch configuration stays null when no origin can be resolved', t => {
+  environment(t, { SUPABASE_SERVICE_ROLE_KEY: 'test-key' })
+  assert.equal(dispatchConfiguration(), null)
+})
 
 function sender(t, value) {
   const previous = process.env.BREVO_SENDER_ID

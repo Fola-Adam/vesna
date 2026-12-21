@@ -1,14 +1,11 @@
 import 'server-only'
+import { resolveDispatchOrigin } from './dispatch-origin.mjs'
 
 export function dispatchConfiguration() {
   const secret = process.env.DISPATCH_SIGNING_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY
-  const origin = process.env.VESNA_DISPATCH_ORIGIN || process.env.DISPATCH_SITE_URL
+  const origin = resolveDispatchOrigin(process.env)
   if (!secret || !origin) return null
-  try {
-    const url = new URL(origin)
-    if (url.protocol !== 'https:' && !(url.protocol === 'http:' && url.hostname === 'localhost')) return null
-    return { secret, origin: url.origin, apiKey: process.env.BREVO_API_KEY }
-  } catch { return null }
+  return { secret, origin, apiKey: process.env.BREVO_API_KEY }
 }
 
 export async function sendDispatchConfirmation(email: string, confirmationUrl: string, apiKey: string) {
