@@ -15,7 +15,7 @@ for (const file of ['structured-data.ts', 'affiliate.ts', 'pricing.ts']) {
   const source = readFileSync(new URL(`../../lib/${file}`, import.meta.url), 'utf8')
   writeFileSync(join(directory, file.replace(/\.ts$/, '.js')), ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2021 } }).outputText)
 }
-const { absoluteUrl, articleJsonLd, breadcrumbJsonLd, organizationJsonLd, productJsonLd, webSiteJsonLd } = createRequire(import.meta.url)(join(directory, 'structured-data.js'))
+const { absoluteUrl, articleJsonLd, breadcrumbJsonLd, collectionPageJsonLd, organizationJsonLd, productJsonLd, webSiteJsonLd } = createRequire(import.meta.url)(join(directory, 'structured-data.js'))
 after(() => rmSync(directory, { recursive: true, force: true }))
 
 const site = 'https://vesna-seven.vercel.app'
@@ -81,6 +81,26 @@ test('article JSON-LD carries dates, author, publisher and canonical page', () =
   assert.equal(data.publisher.name, 'Vesna')
   assert.equal(data.mainEntityOfPage['@id'], `${site}/journal/a-better-question`)
   assert.equal(data.image, `${site}/vesna-imgs/curated-novels.webp`)
+})
+
+test('collection page JSON-LD describes the hub and only the picks it shows', () => {
+  const data = collectionPageJsonLd({
+    name: 'Audio picks',
+    description: 'Audio picks curated by Victory.',
+    path: '/picks/audio',
+    items: [{ name: 'Forest Kettle', path: '/shop/forest-kettle' }],
+  }, site)
+  assert.equal(data['@type'], 'CollectionPage')
+  assert.equal(data.name, 'Audio picks')
+  assert.equal(data.url, `${site}/picks/audio`)
+  assert.equal(data.isPartOf['@id'], `${site}/#website`)
+  assert.equal(data.mainEntity['@type'], 'ItemList')
+  assert.equal(data.mainEntity.numberOfItems, 1)
+  assert.equal(data.mainEntity.itemListElement[0].position, 1)
+  assert.equal(data.mainEntity.itemListElement[0].item.url, `${site}/shop/forest-kettle`)
+
+  const empty = collectionPageJsonLd({ name: 'Audio picks', description: 'Audio picks.', path: '/picks/audio' }, site)
+  assert.equal(empty.mainEntity, undefined)
 })
 
 test('breadcrumbs are ordered and absolute', () => {

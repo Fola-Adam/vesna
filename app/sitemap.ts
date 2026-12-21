@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { PICKS_CATEGORIES } from '@/lib/categories'
 import { getProducts } from '@/lib/data'
 import { readPublishedStories } from '@/lib/journal-server'
 import { getSiteUrl } from '@/lib/site'
@@ -14,6 +15,11 @@ export const revalidate = 300
 const STATIC_PATHS: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'] }[] = [
   { path: '/', priority: 1, changeFrequency: 'weekly' },
   { path: '/picks', priority: 0.9, changeFrequency: 'weekly' },
+  ...PICKS_CATEGORIES.map((category) => ({
+    path: `/picks/${category.slug}`,
+    priority: 0.7,
+    changeFrequency: 'weekly' as const,
+  })),
   { path: '/journal', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/archive', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/about', priority: 0.6, changeFrequency: 'monthly' },
