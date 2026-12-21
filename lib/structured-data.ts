@@ -107,6 +107,35 @@ export function productJsonLd(product: ProductRow, siteUrl: string) {
   })
 }
 
+/**
+ * CollectionPage for a category hub. The ItemList is only emitted when the hub
+ * actually shows picks, so an empty category makes no claims about its contents.
+ */
+export function collectionPageJsonLd(
+  page: { name: string; description: string; path: string; items?: { name: string; path: string }[] },
+  siteUrl: string,
+) {
+  const origin = new URL(siteUrl).origin
+  const pageUrl = new URL(page.path, origin).toString()
+  return withoutEmpty({
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: page.name,
+    description: page.description,
+    url: pageUrl,
+    isPartOf: { '@id': `${origin}/#website` },
+    mainEntity: page.items?.length ? {
+      '@type': 'ItemList',
+      numberOfItems: page.items.length,
+      itemListElement: page.items.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: { '@type': 'Product', name: item.name, url: new URL(item.path, origin).toString() },
+      })),
+    } : undefined,
+  })
+}
+
 /** Article for a published Journal story. */
 export function articleJsonLd(article: JournalArticle, siteUrl: string) {
   const origin = new URL(siteUrl).origin

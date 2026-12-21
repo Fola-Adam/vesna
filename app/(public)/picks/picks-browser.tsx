@@ -7,6 +7,7 @@ import { useVenus } from '@/components/VenusProvider'
 import Link from 'next/link'
 import { useShortlist } from '@/lib/shortlist'
 import { COLLECTIONS, inCollection } from '@/lib/catalog-collections'
+import { getPicksCategory } from '@/lib/categories'
 import type { ProductRow } from '@/lib/data'
 import { effectivePricing } from '@/lib/pricing'
 import CatalogProductCard, { type CatalogLayout } from '@/components/CatalogProductCard'
@@ -255,10 +256,15 @@ export default function PicksBrowser({ products, shortlistMode = false }: { prod
         )}
 
         <div className="mb-7 hidden flex-wrap gap-2 sm:flex" aria-label="Product categories">
-          {[{ key: 'all', name: 'All' }, ...categories.map(name => ({ key: keyFor(name), name }))].map(category => (
-            <button key={category.key} aria-pressed={currentCategory === category.key} onClick={() => changeFilter('category', category.key)}
-              className={`min-h-10 border px-4 py-2 text-sm capitalize transition-colors focus-ring ${currentCategory === category.key ? 'border-primary bg-primary text-on-primary' : 'border-ink/25 text-ink hover:border-primary-ink'}`}>{category.name.charAt(0).toUpperCase() + category.name.slice(1)}</button>
-          ))}
+          {[{ key: 'all', name: 'All' }, ...categories.map(name => ({ key: keyFor(name), name }))].map(category => {
+            const hub = category.key === 'all' ? undefined : getPicksCategory(category.key)
+            const className = `min-h-10 border px-4 py-2 text-sm capitalize transition-colors focus-ring ${currentCategory === category.key ? 'border-primary bg-primary text-on-primary' : 'border-ink/25 text-ink hover:border-primary-ink'}`
+            const label = category.name.charAt(0).toUpperCase() + category.name.slice(1)
+            // Categories with a hub link to its canonical URL; the rest stay in-page filters.
+            return hub
+              ? <Link key={category.key} href={`/picks/${hub.slug}`} aria-current={currentCategory === category.key ? 'page' : undefined} className={className}>{label}</Link>
+              : <button key={category.key} type="button" aria-pressed={currentCategory === category.key} onClick={() => changeFilter('category', category.key)} className={className}>{label}</button>
+          })}
         </div>
 
         {filteredProducts.length ? <div className={layout === 'list' ? 'grid min-w-0 grid-cols-1 gap-3' : layout === 'compact' ? 'grid min-w-0 grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4' : 'grid min-w-0 grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3'}>
